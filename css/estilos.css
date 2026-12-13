@@ -100,9 +100,12 @@ main > .bloque:last-child { margin-bottom: clamp(4.5rem, 9vw, 8rem); }
 
 /* Inicio: homenaje */
 .homenaje { position: relative; min-height: min(92svh, 56rem); display: grid; color: var(--tinta); background: #DDB65C; overflow: hidden; }
-.homenaje .foto img { object-position: 20% 100%; }
+.homenaje picture img { object-position: 20% 100%; }
+.homenaje .foto .padres { inset: auto max(var(--margen) - 2rem, 50% - 46rem) 0 auto; width: min(50%, 47rem); height: auto; }
+.homenaje .ancho > div { max-width: 47%; }
 .homenaje .ancho { position: relative; padding-block: clamp(2.5rem, 5vw, 5rem); }
 .homenaje h2 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); line-height: .95; max-width: 11em; }
+.homenaje h2 span { white-space: nowrap; }
 .homenaje p { margin-top: 1.25rem; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem); line-height: 1.4; font-weight: 500; max-width: 20em; }
 
 /* Pantallas de consulta */
@@ -233,7 +236,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .nivel { transform-box: fill-box; transform-origin: bottom; animation: llenar 1.2s cubic-bezier(.16, 1, .3, 1) backwards; }
   @supports (animation-timeline: view()) {
     .tanque i, .nivel { animation-duration: auto; animation-delay: 0s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    .homenaje .foto img { animation: acercar linear both; animation-timeline: view(); transform-origin: 42% 70%; }
+    .homenaje picture img { animation: acercar linear both; animation-timeline: view(); transform-origin: 42% 70%; }
   }
 }
 @keyframes subir { from { transform: translateY(105%); } }
@@ -268,7 +271,8 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .cartel { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .cartel h1 { font-size: min(15.4vw, 8rem); margin-bottom: .05em; } .cartel h1 span { display: block; }
   .homenaje { display: flex; flex-direction: column; min-height: 0; background: #DABB71; }
-  .homenaje .foto { position: relative; order: 1; height: auto; aspect-ratio: 1; overflow: hidden; }
+  .homenaje .foto { position: relative; order: 1; height: auto; aspect-ratio: 4 / 5; overflow: hidden; }
+  .homenaje .foto .padres { right: 2%; width: 96%; } .homenaje .ancho > div { max-width: none; }
   .homenaje .ancho { padding-block: 3rem 0; }
   .tres, .dos { grid-template-columns: minmax(0, 1fr); }
   .cabeza { flex-direction: column; }

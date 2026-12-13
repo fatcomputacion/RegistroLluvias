@@ -12,7 +12,7 @@ function inicio() {
       <div class="cartel">
         <h1><span>Establecimiento</span> <span>El Chavo</span></h1>
         <p>El tiempo y las lluvias de Las Parejas, Santa Fe.</p>
-        <p class="memoria"><a href="#homenaje">En memoria de Miguel Ángel Tamburi</a></p>
+        <p class="memoria"><a href="#homenaje">En homenaje a Miguel Tamburi y Liliana Giustozzi</a></p>
       </div>
     </div>
   </section>
@@ -20,10 +20,10 @@ function inicio() {
   <section class="ancho bloque" id="caida" aria-live="polite"></section>
   <section class="ancho bloque treinta"><h2>Lluvia de los últimos 30 días</h2><p id="treinta-texto"></p><div class="grafico" id="treinta"></div></section>
   <section class="homenaje" id="homenaje">
-    <div class="foto">${fotoDe("tranquera", "Una tranquera, un molino y árboles al amanecer en la pampa húmeda", true)}</div>
+    <div class="foto">${fotoDe("tranquera", "Una tranquera, un molino y árboles al amanecer en la pampa húmeda", true)}<img class="padres" src="img/homenaje.webp" width="1200" height="1237" alt="Miguel Tamburi y Liliana Giustozzi, abrazados" loading="lazy"></div>
     <div class="ancho"><div>
-      <h2>En memoria de Miguel Ángel Tamburi</h2>
-      <p>Mi papá empezó a anotar las lluvias hace más de 40 años. Hoy las sigo anotando yo, y cada milímetro es una manera de tenerlo cerca.</p>
+      <h2>En homenaje a <span>Miguel Tamburi</span> y <span>Liliana Giustozzi</span></h2>
+      <p>Mi papá y mi mamá empezaron a anotar las lluvias hace más de 40 años. Hoy las sigo anotando yo, y cada milímetro es una manera de tenerlos cerca.</p>
     </div></div>
   </section>`;
   dibujar(pintarTreinta);

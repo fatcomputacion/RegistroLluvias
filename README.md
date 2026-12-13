@@ -2,7 +2,7 @@
 
 El tiempo y las lluvias de Las Parejas, Santa Fe, con el registro diario desde 1984.
 
-En memoria de Miguel Ángel Tamburi, que empezó este registro.
+En homenaje a Miguel Tamburi y Liliana Giustozzi, que empezaron este registro.
 
 Los datos están en una planilla de Google. La página la lee cada vez que alguien entra, así que lo que se carga en la planilla aparece en la web sin tocar nada más.
 
