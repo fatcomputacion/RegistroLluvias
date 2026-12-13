@@ -56,6 +56,32 @@ main > .bloque:last-child { margin-bottom: 4rem; }
 .bloque h2 + p { color: var(--tinta-2); margin-top: .4rem; }
 .dos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 4rem; }
 
+/* Inicio */
+.clima h2 { font-size: 1.125rem; font-weight: 500; color: #CFE1E6; letter-spacing: 0; }
+#clima { min-height: 30rem; }
+.espera { margin-top: 2rem; font-size: 1.1875rem; color: #CFE1E6; }
+.icono { width: 3.5rem; height: 3.5rem; flex: none; }
+.i-nube { fill: #D6E6EA; } .i-sol { fill: var(--trigo); } .i-copo { fill: #fff; }
+.i-rayo, .i-gota, .i-linea { fill: none; stroke: var(--trigo); stroke-width: 3; stroke-linecap: round; }
+.i-gota { stroke: var(--agua); } .i-linea { stroke: #D6E6EA; }
+.hoy { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; margin-top: 2.25rem; }
+.ahora { display: flex; align-items: flex-start; gap: 1.5rem; }
+.ahora .icono { width: 7rem; height: 7rem; }
+.temp { font-size: 4.5rem; font-weight: 700; line-height: 1.05; }
+.previsto .que { font-size: 1.75rem; font-weight: 650; line-height: 1.3; }
+.previsto dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem 2rem; margin: 1rem 0 0; }
+dt { font-size: .9375rem; color: #CFE1E6; } dd { margin: 0; font-weight: 600; }
+.clima .sub { margin-top: 2.5rem; }
+.proximos { list-style: none; margin: .75rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid #7FA0AA; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem; }
+.proximos h3 { margin: 0 0 .5rem; font-size: 1.0625rem; font-weight: 600; }
+.proximos .que { line-height: 1.3; margin-top: .4rem; min-height: 2.6em; }
+.rango b { font-size: 1.5rem; } .rango span, .agua { color: #CFE1E6; } .agua { font-size: .9375rem; }
+.caida { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.caida .milimetros { color: var(--tinta); margin: 0; font-size: clamp(3.5rem, 2rem + 6vw, 6rem); font-weight: 700; line-height: 1.1; } .milimetros small { font-size: 2rem; font-weight: 500; }
+.pluvio { width: 100%; height: auto; display: block; }
+.vidrio { fill: var(--hoja); } .nivel { fill: var(--s1); } .borde { fill: none; stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; } .marca { stroke: var(--tinta-2); stroke-width: 1.5; }
+.seguir { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .75rem; max-width: none; } a.boton { text-decoration: none; display: inline-flex; align-items: center; }
+
 /* Gráficos */
 .grafico { margin-top: 1rem; }
 .grafico svg { display: block; width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
@@ -154,6 +180,14 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .largo { display: none; }
   .corto { display: inline; }
   .modos { display: flex; }
+  .hoy { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .ahora .icono { width: 5.5rem; height: 5.5rem; }
+  .previsto dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.5rem; }
+  .proximos { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; }
+  .proximos li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid #3F626E; }
+  .proximos h3 { grid-area: 1 / 2; margin: 0; } .proximos .icono { grid-area: 1 / 1 / 3; width: 2.75rem; height: 2.75rem; }
+  .proximos .que { grid-area: 2 / 2; margin: 0; min-height: 0; } .rango { grid-area: 1 / 3; text-align: right; } .agua { grid-area: 2 / 3; text-align: right; }
+  .caida { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; } .caida table { grid-column: 1 / -1; }
   .modos button { flex: 1; }
 }
 

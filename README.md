@@ -4,7 +4,16 @@ Página para consultar las lluvias registradas día por día en Las Parejas, San
 
 Los datos están en una planilla de Google. La página la lee cada vez que alguien entra, así que lo que se carga en la planilla aparece en la web sin tocar nada más.
 
-## Cargar una lluvia
+## Durante el día, mientras llueve
+
+1. Abrir la hoja **Lluvia caída hasta el momento**.
+2. Escribir en `B2` los milímetros caídos hasta ahora. La hora de la medición (`A2`, por ejemplo `10:40`) es opcional.
+
+La página de inicio muestra ese valor junto con la hora actual redondeada hacia abajo (a las 10:15 dice "hasta las 10:00").
+
+Al terminar el día: pasar el total a la hoja **Lluvias**, poner `0` en `B2` y borrar la hora.
+
+## Cargar el total del día
 
 1. Abrir la planilla **Registro de lluvias - Las Parejas**, hoja **Lluvias**.
 2. Ir a la primera fila vacía del final (en computadora, `Ctrl + Fin` lleva cerca del último dato).
@@ -25,12 +34,16 @@ js/
 datos/
 ```
 
+Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.html` para que los navegadores no usen la versión vieja.
+
 ## Archivos
 
 | Archivo | Para qué sirve |
 |---|---|
 | `js/config.js` | Identificador de la planilla y lugar del registro |
 | `js/datos.js` | Lee la planilla y calcula totales y promedios |
+| `js/clima.js` | Pronóstico de [Open-Meteo](https://open-meteo.com/), sin clave. Gratis para uso no comercial, con datos CC BY 4.0: hay que mantener la mención en la página |
+| `js/inicio.js` | Página de inicio: pronóstico y lluvia del momento |
 | `js/graficos.js` | Dibuja los gráficos en SVG |
 | `js/app.js` | Pantallas: resumen, todos los años, un año, comparar y consultas |
 | `css/estilos.css` | Diseño, incluida la versión para PDF |

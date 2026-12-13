@@ -7,7 +7,7 @@ const Datos = (() => {
   const suma = l => l.reduce((s, x) => s + x, 0);
   const promedio = l => l.length ? suma(l) / l.length : null;
 
-  const D = { registros: [], anios: [], mes: {}, total: {}, porDia: new Map(), hoy: null, respaldo: false };
+  const D = { registros: [], anios: [], mes: {}, total: {}, porDia: new Map(), hoy: null, ahora: null, respaldo: false };
 
   // Acepta fechas 2026-12-31 (copia de respaldo) y 31/12/2026 (planilla).
   function leerCsv(texto) {
@@ -38,28 +38,49 @@ const Datos = (() => {
     D.completos = D.anios.filter(a => a < D.hoy.a);
   }
 
-  async function pedir(url) {
+  // Día y hora de Las Parejas, aunque el visitante esté en otro huso horario.
+  function reloj() {
+    const p = {};
+    for (const x of new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.zona, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric" }).formatToParts(new Date())) p[x.type] = +x.value;
+    return { a: p.year, m: p.month, d: p.day, h: p.hour };
+  }
+
+  async function traer(url) {
     const corte = new AbortController();
-    const reloj = setTimeout(() => corte.abort(), 12000);
+    const espera = setTimeout(() => corte.abort(), 12000);
     try {
       const r = await fetch(url, { signal: corte.signal, cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      const datos = leerCsv(await r.text());
-      if (!datos.size) throw new Error("Sin registros");
-      return datos;
-    } finally { clearTimeout(reloj); }
+      return await r.text();
+    } finally { clearTimeout(espera); }
+  }
+  async function pedir(url) {
+    const datos = leerCsv(await traer(url));
+    if (!datos.size) throw new Error("Sin registros");
+    return datos;
+  }
+  const urlHoja = (hoja, extra) => `https://docs.google.com/spreadsheets/d/${CONFIG.planilla}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(hoja)}&${extra}`;
+
+  // Lo que va lloviendo hoy: { mm, medida } o null si no se pudo leer.
+  async function leerAhora() {
+    try {
+      const [titulos, fila = ""] = (await traer(urlHoja(CONFIG.hojaAhora, "range=A1:B2"))).split(/\r?\n/);
+      if (!titulos.startsWith('"Hora"')) throw new Error("No se encontró la hoja " + CONFIG.hojaAhora);
+      const [hora = "", mm = ""] = fila.replace(/"/g, "").split(",");
+      const h = hora.match(/^(\d{1,2}):(\d{2})/);
+      D.ahora = { mm: Math.max(0, Math.round(Number(mm)) || 0), medida: h ? `${+h[1]}:${h[2]}` : "" };
+    } catch (e) { console.warn("No se pudo leer la lluvia del momento.", e); D.ahora = null; }
   }
 
   async function cargar() {
-    const t = new Date();
-    const hoy = nroDia(t.getFullYear(), t.getMonth() + 1, t.getDate());
-    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.planilla}/gviz/tq?tqx=out:csv&headers=1` +
-      `&sheet=${encodeURIComponent(CONFIG.hoja)}&tq=${encodeURIComponent("select A,B where B > 0")}`;
+    const t = reloj(), hoy = nroDia(t.a, t.m, t.d), parcial = leerAhora();
+    const url = urlHoja(CONFIG.hoja, "tq=" + encodeURIComponent("select A,B where B > 0"));
     try { preparar(await pedir(url), hoy); D.respaldo = false; }
     catch (e) {
       console.warn("No se pudo leer la planilla, se usa la copia de respaldo.", e);
       preparar(await pedir(CONFIG.respaldo), hoy); D.respaldo = true;
     }
+    await parcial;
   }
 
   // Un mes cuenta para promedios y récords solo cuando ya terminó.
@@ -93,5 +114,5 @@ const Datos = (() => {
     return l;
   }
 
-  return Object.assign(D, { cargar, suma, promedio, diasDelMes, nroDia, mesTerminado, promedioMes, promedioAnual, diasConLluvia, posicion, acumulado, acumuladoPromedio, secas });
+  return Object.assign(D, { cargar, leerAhora, traer, reloj, suma, promedio, diasDelMes, nroDia, mesTerminado, promedioMes, promedioAnual, diasConLluvia, posicion, acumulado, acumuladoPromedio, secas });
 })();

@@ -21,7 +21,8 @@ const E = { anio: null, orden: "recientes", modo: "anios", a: null, b: null, c: 
 function resumen() {
   const { hoy, ultimo, completos } = Datos, hace = hoy.n - ultimo.n;
   const semana = SEMANA[new Date(Date.UTC(ultimo.a, ultimo.m - 1, ultimo.d)).getUTCDay()];
-  const frase = hace === 0 ? `Hoy llovieron ${ultimo.mm} mm` : hace === 1 ? `Ayer llovieron ${ultimo.mm} mm` : `Hace ${hace} días que no llueve`;
+  const cayendo = hace > 0 && Datos.ahora ? Datos.ahora.mm : 0;
+  const frase = cayendo ? `Hoy van ${cayendo} mm` : hace === 0 ? `Hoy llovieron ${ultimo.mm} mm` : hace === 1 ? `Ayer llovieron ${ultimo.mm} mm` : `Hace ${hace} días que no llueve`;
   const detalle = hace < 2 ? `Último registro: ${semana} ${fecha(ultimo)}.` : `La última lluvia fue el ${semana} ${fecha(ultimo)}: ${ultimo.mm} mm.`;
 
   const tres = [2, 1, 0].map(k => { const i = hoy.a * 12 + hoy.m - 1 - k; return { a: Math.floor(i / 12), m: i % 12 + 1 }; }).filter(t => Datos.mes[t.a]);
@@ -236,9 +237,9 @@ function consultas() {
 /* ---------- Navegación ---------- */
 let redibujo = () => {};
 function dibujar(f) { redibujo = f; f(); }
-const PANTALLAS = { resumen, anios, anio, comparar, consultas };
+const PANTALLAS = { inicio, resumen, anios, anio, comparar, consultas };
 function ir(primera) {
-  const [ruta, dato] = location.hash.slice(1).split("/"), cual = Object.hasOwn(PANTALLAS, ruta) ? ruta : "resumen";
+  const [ruta, dato] = location.hash.slice(1).split("/"), cual = Object.hasOwn(PANTALLAS, ruta) ? ruta : "inicio";
   if (ruta === "contenido" && primera !== true) return;
   Graficos.ocultarGlobo();
   document.querySelectorAll("nav a").forEach(a => a.hash === "#" + cual ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -259,6 +260,7 @@ main.addEventListener("click", e => {
   print();
 });
 
+Clima.pronostico().catch(() => {}); // se pide ya, para que no espere a la planilla
 Datos.cargar().then(() => {
   const { ultimo, registros, anios: l } = Datos;
   $("#pie-lugar").textContent = `Registro propio tomado en ${CONFIG.direccion}, ${CONFIG.lugar}.`;
