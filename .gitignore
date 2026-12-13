@@ -1,0 +1,16 @@
+# Excel original y archivos de trabajo
+*.xlsx
+*.zip
+__pycache__/
+.claude/
+
+# Claves y datos privados: nunca se suben
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*credenciales*
+*secret*
+.ftpconfig
+sftp-config.json
