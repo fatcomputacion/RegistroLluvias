@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lluvias en Las Parejas</title>
+  <title>Establecimiento El Chavo: el tiempo y las lluvias de Las Parejas</title>
   <meta name="description" content="Pronóstico del tiempo y registro diario de lluvias en Las Parejas, Santa Fe, desde 1984: totales por mes y por año, promedios y comparaciones.">
-  <meta name="theme-color" content="#1F4450">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F4450'/%3E%3Cpath d='M16 5c4 6 7 9.5 7 14a7 7 0 0 1-14 0c0-4.5 3-8 7-14z' fill='%239FD3E6'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#17301F">
+  <link rel="icon" type="image/svg+xml" href="img/burro.svg">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
-  <link rel="stylesheet" href="css/estilos.css?v=3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/estilos.css?v=4">
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="barra">
     <div class="ancho">
-      <a class="marca" href="#inicio">Lluvias en Las Parejas</a>
-      <nav aria-label="Secciones">
+      <a class="marca" href="#inicio"><img src="img/burro.svg" width="56" height="56" alt=""><span>Establecimiento El Chavo</span></a>
+      <button type="button" class="menu" aria-expanded="false" aria-controls="secciones">Menú</button>
+      <nav id="secciones" aria-label="Secciones">
         <a href="#inicio">Inicio</a>
         <a href="#resumen">Resumen</a>
         <a href="#anios">Todos los años</a>
@@ -31,17 +33,31 @@
   <main id="contenido" tabindex="-1"><p class="cargando ancho">Leyendo los registros…</p></main>
   <footer class="pie">
     <div class="ancho">
-      <p id="pie-lugar"></p>
-      <p id="pie-datos"></p>
+      <img class="pie-burro" src="img/burro.svg" width="160" height="160" alt="" loading="lazy">
+      <div class="pie-nombre">
+        <p class="nombre">Establecimiento El Chavo</p>
+        <p class="memoria"><a href="#homenaje">En memoria de Miguel Ángel Tamburi</a>, que empezó este registro.</p>
+      </div>
+      <div class="pie-datos">
+        <p id="pie-lugar"></p>
+        <p id="pie-datos"></p>
+      </div>
+      <p class="fotos">Fotos de <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>:
+        <a href="https://commons.wikimedia.org/wiki/File:Pampa_Humeda.jpg" rel="noopener">Pampa Húmeda</a>, Bernabé Della Mattia (<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>);
+        <a href="https://commons.wikimedia.org/w/index.php?curid=202884062" rel="noopener">Pastizales y cielo tormentoso</a>, Horacio Cambeiro (<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license noopener">CC BY-SA 3.0</a>);
+        <a href="https://commons.wikimedia.org/w/index.php?curid=149382499" rel="noopener">Campo santafesino</a>, OSangao (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>);
+        <a href="https://commons.wikimedia.org/wiki/File:Las_Pampas.jpg" rel="noopener">Las Pampas</a>, lrargerich (<a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener">CC BY 2.0</a>);
+        <a href="https://commons.wikimedia.org/wiki/File:Sembrado_de_cebada_en_argentina.jpg" rel="noopener">Sembrado de cebada</a>, Alfonso (<a href="https://creativecommons.org/licenses/by/2.5" rel="license noopener">CC BY 2.5</a>);
+        <a href="https://commons.wikimedia.org/wiki/File:Cultivo_de_soja.jpg" rel="noopener">Cultivo de soja</a>, Seba864 (dominio público). Recortadas para esta página.</p>
     </div>
   </footer>
   <div id="globo" class="globo" hidden></div>
   <noscript><p class="ancho">Esta página necesita JavaScript para mostrar los registros.</p></noscript>
-  <script src="js/config.js?v=3"></script>
-  <script src="js/datos.js?v=3"></script>
-  <script src="js/graficos.js?v=3"></script>
-  <script src="js/clima.js?v=3"></script>
-  <script src="js/inicio.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/datos.js?v=4"></script>
+  <script src="js/graficos.js?v=4"></script>
+  <script src="js/clima.js?v=4"></script>
+  <script src="js/inicio.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

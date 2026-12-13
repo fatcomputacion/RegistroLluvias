@@ -52,5 +52,8 @@ const Clima = (() => {
     pedido.catch(() => { pedido = null; });
     return pedido;
   }
-  return { pronostico, icono, texto };
+  // Foto de la portada según el cielo de este momento.
+  const FOTOS = { sol: "despejado", algo: "algo-nublado", nube: "nublado", niebla: "nublado" };
+  const foto = (codigo, deNoche) => deNoche ? "noche" : FOTOS[(CODIGOS[codigo] || [0, "nube"])[1]] || "lluvia";
+  return { pronostico, icono, texto, foto };
 })();

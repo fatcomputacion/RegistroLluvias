@@ -14,6 +14,8 @@ const aniosDesc = () => [...Datos.anios].reverse();
 const etAnio = (a, chico) => chico ? "’" + String(a).slice(2) : String(a);
 const BOTON_PDF = `<button type="button" class="boton pdf" data-pdf>Guardar en PDF</button>`;
 const cabeza = (titulo, bajada) => `<div class="cabeza"><div><h1>${titulo}</h1><p>${bajada}</p></div>${BOTON_PDF}</div>`;
+// Franja de título de las pantallas de consulta; debajo va el contenido.
+const franja = (titulo, bajada, controles = "") => `<header class="franja"><div class="ancho">${cabeza(titulo, bajada)}${controles}</div></header><div class="ancho pantalla">`;
 const leyenda = items => `<ul class="leyenda">${items.map(([c, t]) => `<li><i class="clave ${c}"></i>${t}</li>`).join("")}</ul>`;
 const E = { anio: null, orden: "recientes", modo: "anios", a: null, b: null, c: "", mes: null, consulta: null }; // lo que eligió el visitante
 
@@ -81,7 +83,7 @@ function anios() {
   const prom = MESES.map((_, m) => Datos.promedioMes(m + 1));
   const prom3 = MESES.map((_, m) => Datos.promedio(Datos.completos.slice(-3).map(a => Datos.mes[a][m])));
   const fila = (t, l, tot) => `<tr><th scope="row">${t}</th>${l.map(v => `<td>${nro(v)}</td>`).join("")}<td class="total">${nro(tot)}</td></tr>`;
-  main.innerHTML = `<div class="ancho pantalla">${cabeza("Todos los años", `Milímetros caídos por año desde ${Datos.anios[0]}. <span class="solo-pantalla">Tocá una barra para ver ese año.</span>`)}
+  main.innerHTML = `${franja("Todos los años", `Milímetros caídos por año desde ${Datos.anios[0]}. <span class="solo-pantalla">Tocá una barra para ver ese año.</span>`)}
     ${leyenda([["s1", "Año completo"], ["parcial", `${hoy}, en curso`], ["media", `Promedio: ${nro(media)} mm`]])}
     <div class="grafico" id="g1"></div>
     <section class="bloque"><h2>Cuánto llueve en cada mes</h2><p>Promedio de milímetros por mes desde ${Datos.anios[0]}.</p><div class="grafico" id="g2"></div></section>
@@ -121,10 +123,10 @@ function anio(pedido) {
     return mm ? `<td class="si" style="--c:${Math.min(62, 14 + mm * .5).toFixed(0)}%">${mm}</td>` : "<td></td>";
   };
   const dias = Array.from({ length: 31 }, (_, i) => i + 1);
-  main.innerHTML = `<div class="ancho pantalla">${cabeza(`Año ${a}`, bajada)}
+  main.innerHTML = `${franja(`Año ${a}`, bajada, `
     <div class="filtros"><button type="button" class="boton" data-ir="${a - 1}" ${Datos.mes[a - 1] ? "" : "disabled"}>Anterior</button>
-      <label>Año <select id="cual">${opciones(aniosDesc().map(x => [x, x]), a)}</select></label>
-      <button type="button" class="boton" data-ir="${a + 1}" ${Datos.mes[a + 1] ? "" : "disabled"}>Siguiente</button></div>
+      <label><span class="largo">Año</span><select id="cual" aria-label="Año">${opciones(aniosDesc().map(x => [x, x]), a)}</select></label>
+      <button type="button" class="boton" data-ir="${a + 1}" ${Datos.mes[a + 1] ? "" : "disabled"}>Siguiente</button></div>`)}
     ${leyenda([["s1", a], ["media", "Promedio de ese mes"]])}
     <div class="grafico" id="g"></div>
     <section class="bloque"><h2>Día por día</h2>
@@ -151,8 +153,8 @@ function compararAnios(modos) {
   const { hoy } = Datos;
   const elegidos = [["a", "s1"], ["b", "s2"], ["c", "s3"]].filter(([k]) => E[k] !== "").map(([k, c]) => ({ a: +E[k], c })).filter((x, i, l) => l.findIndex(z => z.a === x.a) === i);
   const sel = (k, t) => `<label>${t} <select data-k="${k}">${opciones([...(k === "c" ? [["", "ninguno"]] : []), ...aniosDesc().map(x => [x, x])], E[k])}</select></label>`;
-  main.innerHTML = `<div class="ancho pantalla">${cabeza(`Comparar ${elegidos.map(x => x.a).join(", ").replace(/, (\d+)$/, " y $1")}`, "Cómo se fue juntando la lluvia a lo largo de cada año.")}
-    ${modos}<div class="filtros">${sel("a", "Año")}${sel("b", "con")}${sel("c", "y con")}</div>
+  main.innerHTML = `${franja(`Comparar ${elegidos.map(x => x.a).join(", ").replace(/, (\d+)$/, " y $1")}`, "Cómo se fue juntando la lluvia a lo largo de cada año.",
+    `${modos}<div class="filtros">${sel("a", "Año")}${sel("b", "con")}${sel("c", "y con")}</div>`)}
     ${leyenda([...elegidos.map(x => [x.c, x.a]), ["media", "Promedio histórico"]])}
     <div class="grafico" id="g"></div>
     <section class="bloque"><h2>Mes por mes, en milímetros</h2><table class="grilla comparacion"><thead><tr><th scope="col">Mes</th>${elegidos.map(x => `<th scope="col"><i class="clave ${x.c}"></i>${x.a}</th>`).join("")}<th scope="col">Promedio</th></tr></thead>
@@ -169,8 +171,8 @@ function compararMes(modos) {
   const usados = Datos.anios.filter(a => a < hoy.a || m <= hoy.m), cerrados = usados.filter(a => Datos.mesTerminado(a, m));
   const v = a => Datos.mes[a][m - 1], ord = [...cerrados].sort((x, y) => v(y) - v(x)), ceros = cerrados.filter(a => !v(a)).length;
   const bajada = `El más lluvioso fue el de ${ord[0]}, con ${nro(v(ord[0]))} mm. ` + (ceros ? `En ${plural(ceros, "año", "años")} no llovió nada.` : `El menos lluvioso fue el de ${ord.at(-1)}, con ${nro(v(ord.at(-1)))} mm.`);
-  main.innerHTML = `<div class="ancho pantalla">${cabeza(`${mayus(nombre)} en todos los años`, bajada)}
-    ${modos}<div class="filtros"><label>Mes <select id="mes">${opciones(MESES.map((x, i) => [i + 1, x]), m)}</select></label></div>
+  main.innerHTML = `${franja(`${mayus(nombre)} en todos los años`, bajada,
+    `${modos}<div class="filtros"><label>Mes <select id="mes">${opciones(MESES.map((x, i) => [i + 1, x]), m)}</select></label></div>`)}
     ${leyenda([["s1", nombre], ["media", `Promedio: ${nro(media)} mm`]])}
     <div class="grafico" id="g"></div>
     <section class="bloque"><h2>Milímetros de ${nombre} por año</h2><ul class="lista-anios">${[...usados].reverse().map(a => `<li><a href="#anio/${a}">${a}</a> <span>${nro(v(a))}${Datos.mesTerminado(a, m) ? "" : " (en curso)"}</span></li>`).join("")}</ul></section></div>`;
@@ -216,8 +218,8 @@ function consultas() {
   const pedido = { anios: "Años", trienios: "Períodos de 3 años", meses: "Meses" + delMes, dias: "Días" + delMes, secas: "Períodos sin lluvia más largos" }[C.que] +
     (secas ? "" : C.orden === "mas" ? " con más lluvia" : " con menos lluvia") + `, de ${C.desde} a ${C.hasta}`;
   const s = (k, nombre, o) => `<select data-c="${k}" aria-label="${nombre}">${opciones(o, C[k])}</select>`;
-  main.innerHTML = `<div class="ancho pantalla">${cabeza("Consultas", '<span class="solo-pantalla">Elegí una pregunta o armá la tuya.</span>')}
-    <div class="preguntas">${PREGUNTAS.map(([t, q], i) => `<button type="button" data-q="${i}" aria-pressed="${q.que === C.que && q.orden === C.orden && !mes && C.desde === prim && C.hasta === hoy.a}">${t}</button>`).join("")}</div>
+  main.innerHTML = `${franja("Consultas", '<span class="solo-pantalla">Elegí una pregunta o armá la tuya.</span>', `
+    <div class="preguntas">${PREGUNTAS.map(([t, q], i) => `<button type="button" data-q="${i}" aria-pressed="${q.que === C.que && q.orden === C.orden && !mes && C.desde === prim && C.hasta === hoy.a}">${t}</button>`).join("")}</div>`)}
     <p class="frase">Mostrar ${s("n", "Cantidad", [[5, "5"], [10, "10"], [20, "20"], [0, "todos los"]])} ${s("que", "Qué buscar", [["anios", "años"], ["trienios", "períodos de 3 años"], ["meses", "meses"], ["dias", "días"], ["secas", "períodos sin lluvia"]])}
       ${conOrden ? s("orden", "Orden", [["mas", "con más lluvia"], ["menos", "con menos lluvia"]]) : secas ? "más largos" : "con más lluvia"}
       ${conMes ? "en " + s("mes", "Mes", [[0, "cualquier mes"], ...MESES.map((m, i) => [i + 1, m])]) : ""} entre ${s("desde", "Desde", Datos.anios.map(a => [a, a]))} y ${s("hasta", "Hasta", aniosDesc().map(a => [a, a]))}</p>
@@ -243,9 +245,18 @@ function ir(primera) {
   if (ruta === "contenido" && primera !== true) return;
   Graficos.ocultarGlobo();
   document.querySelectorAll("nav a").forEach(a => a.hash === "#" + cual ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  PANTALLAS[cual](dato);
+  document.body.dataset.pantalla = cual;
+  abrirMenu(false);
+  const listo = PANTALLAS[cual](dato);
   if (primera !== true) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (ruta === "homenaje") Promise.resolve(listo).then(() => $("#homenaje")?.scrollIntoView());
 }
+const menu = $(".menu");
+function abrirMenu(si) { menu.setAttribute("aria-expanded", si); menu.textContent = si ? "Cerrar" : "Menú"; }
+menu.onclick = () => abrirMenu(menu.getAttribute("aria-expanded") !== "true");
+addEventListener("keydown", e => { if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") { abrirMenu(false); menu.focus(); } });
+document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => abrirMenu(false)));
+document.addEventListener("click", e => { if (e.target.closest('[href="#homenaje"]') && location.hash === "#homenaje") $("#homenaje")?.scrollIntoView(); });
 let anchoPrevio = innerWidth, espera;
 addEventListener("resize", () => { if (innerWidth === anchoPrevio) return; anchoPrevio = innerWidth; clearTimeout(espera); espera = setTimeout(() => redibujo(), 120); });
 // En papel los gráficos se dibujan a la medida de la hoja A4.
@@ -255,7 +266,7 @@ main.addEventListener("click", e => {
   if (!e.target.closest("[data-pdf]")) return;
   // El título de la página es el nombre que el navegador propone para el PDF.
   const antes = document.title, consulta = $(".respuesta p", main);
-  document.title = `Lluvias Las Parejas - ${(consulta || $("h1", main)).textContent.replace(/\.$/, "")}`;
+  document.title = `El Chavo, lluvias de Las Parejas - ${(consulta || $("h1", main)).textContent.replace(/\.$/, "")}`;
   addEventListener("afterprint", () => { document.title = antes; }, { once: true });
   print();
 });

@@ -1,6 +1,8 @@
-# Registro de lluvias de Las Parejas
+# Establecimiento El Chavo
 
-Página para consultar las lluvias registradas día por día en Las Parejas, Santa Fe, desde 1984.
+El tiempo y las lluvias de Las Parejas, Santa Fe, con el registro diario desde 1984.
+
+En memoria de Miguel Ángel Tamburi, que empezó este registro.
 
 Los datos están en una planilla de Google. La página la lee cada vez que alguien entra, así que lo que se carga en la planilla aparece en la web sin tocar nada más.
 
@@ -30,6 +32,7 @@ Es un sitio estático, sin instalación. Copiar al hosting, dentro de la carpeta
 ```
 index.html
 css/
+img/
 js/
 datos/
 ```
@@ -47,8 +50,14 @@ Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.ht
 | `js/graficos.js` | Dibuja los gráficos en SVG |
 | `js/app.js` | Pantallas: resumen, todos los años, un año, comparar y consultas |
 | `css/estilos.css` | Diseño, incluida la versión para PDF |
+| `img/burro.svg` | Logo: se usa en la cabecera, el pie y el ícono de la pestaña |
+| `img/*.webp` | Fotos. Las que terminan en `-alto` son el recorte para celular |
 | `datos/lluvias.csv` | Copia de respaldo que se usa si Google no responde |
 | `herramientas/migrar_excel.py` | Conversión del Excel original (se usó una sola vez) |
+
+## Fotos
+
+La portada cambia de foto según el cielo del momento: despejado, algo nublado, nublado, lluvia o noche. La tranquera es la del homenaje. Son de Wikimedia Commons y las licencias piden mantener los créditos que están al pie de la página. Para usar fotos propias, reemplazar los archivos de `img/` con el mismo nombre y sacar el crédito que corresponda.
 
 ## Criterios
 
