@@ -114,5 +114,5 @@ const Datos = (() => {
     return l;
   }
 
-  return Object.assign(D, { cargar, leerAhora, traer, reloj, suma, promedio, diasDelMes, nroDia, mesTerminado, promedioMes, promedioAnual, diasConLluvia, posicion, acumulado, acumuladoPromedio, secas });
+  return Object.assign(D, { cargar, leerAhora, traer, reloj, suma, promedio, diasDelMes, nroDia, desdeNro, mesTerminado, promedioMes, promedioAnual, diasConLluvia, posicion, acumulado, acumuladoPromedio, secas });
 })();

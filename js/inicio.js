@@ -9,8 +9,9 @@ function inicio() {
     <h1>El tiempo en Las Parejas</h1>
     <div id="clima" aria-live="polite"><p class="espera">Buscando el pronóstico…</p></div>
   </div></section>
-  <section class="ancho bloque" id="caida" aria-live="polite"></section>`;
-  dibujar(() => {});
+  <section class="ancho bloque" id="caida" aria-live="polite"></section>
+  <section class="ancho bloque"><h2>Lluvia de los últimos 30 días</h2><p id="treinta-texto"></p><div class="grafico" id="treinta"></div></section>`;
+  dibujar(pintarTreinta);
   pintarCaida();
   pintarClima();
 }
@@ -53,12 +54,33 @@ function pluviometro(mm) {
     ${marcas.map(v => `<path class="marca" d="M62 ${y(v)}h14"/><text class="eje" x="86" y="${y(v) + 4}">${v}</text>`).join("")}</svg>`;
 }
 
+// Si el total de hoy ya está en la hoja Lluvias, vale ese, salvo que haya seguido lloviendo.
+function lluviaDeHoy() {
+  const anotado = Datos.porDia.get(Datos.hoy.n) || 0, parcial = Datos.ahora ? Datos.ahora.mm : 0;
+  const cerrado = anotado > 0 && anotado >= parcial;
+  return { anotado, parcial, cerrado, mm: cerrado ? anotado : parcial };
+}
+
+// Un día por barra, hasta hoy inclusive.
+function pintarTreinta() {
+  const { hoy } = Datos, deHoy = lluviaDeHoy();
+  const dias = Array.from({ length: 30 }, (_, i) => {
+    const n = hoy.n - 29 + i, f = Datos.desdeNro(n), esHoy = n === hoy.n;
+    return { f, esHoy, mm: esHoy ? deHoy.mm : Datos.porDia.get(n) || 0 };
+  });
+  const total = Datos.suma(dias.map(x => x.mm)), con = dias.filter(x => x.mm).length;
+  const corta = f => `${f.d} de ${MESES[f.m - 1]}`, periodo = `del ${corta(dias[0].f)} al ${corta(hoy)}`;
+  $("#treinta-texto").textContent = con ? `${total === 1 ? "Cayó" : "Cayeron"} ${nro(total)} mm en ${plural(con, "día", "días")} de lluvia, ${periodo}.` : `No llovió ${periodo}.`;
+  Graficos.barras($("#treinta"), { alto: 280, desdeFin: true,
+    titulo: `Lluvia por día, ${periodo}: ${dias.filter(x => x.mm).map(x => `${corta(x.f)}, ${x.mm} mm`).join("; ") || "sin lluvias"}`,
+    datos: dias.map(x => ({ et: `${x.f.d} ${MESES_CORTOS[x.f.m - 1]}`, v: x.mm, marca: x.mm > 0,
+      globo: `<b>${mayus(diaSemana(x.f))} ${corta(x.f)}</b><span>${x.mm ? x.mm + " mm" : "Sin lluvia"}${x.esHoy && !deHoy.cerrado ? " hasta el momento" : ""}</span>` })) });
+}
+
 function pintarCaida() {
   const lugar = $("#caida"), { hoy, ahora } = Datos, hora = Datos.reloj().h;
   if (!lugar) return;
-  const anotado = Datos.porDia.get(hoy.n) || 0, parcial = ahora ? ahora.mm : 0;
-  // Si el total de hoy ya está en la hoja Lluvias, vale ese, salvo que haya seguido lloviendo.
-  const cerrado = anotado > 0 && anotado >= parcial, mm = cerrado ? anotado : parcial;
+  const { anotado, parcial, cerrado, mm } = lluviaDeHoy();
   const titulo = cerrado ? "Lluvia caída hoy" : `Lluvia caída hoy hasta las ${hora}:00`;
   const detalle = cerrado ? "Es el total registrado para hoy." : !ahora ? "No se pudo leer el dato en este momento. Probá de nuevo en unos minutos."
     : !mm ? "Hoy no llovió hasta el momento." : ahora.medida ? `Última medición: ${ahora.medida}.` : "El día todavía no terminó.";
@@ -76,8 +98,10 @@ async function refrescar() {
   const r = Datos.reloj();
   if (Datos.nroDia(r.a, r.m, r.d) > Datos.hoy.n) return location.reload();
   await Datos.leerAhora();
+  if (!$("#caida")) return; // cambió de pantalla mientras se leía
   pintarCaida();
-  if ($("#clima")) pintarClima();
+  pintarTreinta();
+  pintarClima();
 }
 setInterval(refrescar, 5 * 60000);
 document.addEventListener("visibilitychange", refrescar);

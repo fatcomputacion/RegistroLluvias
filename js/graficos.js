@@ -46,7 +46,7 @@ const Graficos = (() => {
   }
 
   // datos: [{ et, v, clase, ref, marca, globo }]. media: { v, texto }
-  function barras(el, { datos, media, titulo, alto = 300, alTocar }) {
+  function barras(el, { datos, media, titulo, alto = 300, alTocar, desdeFin }) {
     const W = ancho(el), H = alto, iz = 44, de = 12, ar = 26, ab = 28;
     const { tope, marcas } = escala(Math.max(...datos.map(d => Math.max(d.v, d.ref || 0)), media ? media.v : 0));
     const y = v => ar + (H - ar - ab) * (1 - v / tope);
@@ -57,7 +57,7 @@ const Graficos = (() => {
       const x = iz + banda * (i + .5);
       s += barra(x - g / 2, y(d.v), g, y(0) - y(d.v), "dato " + (d.clase || ""));
       if (d.ref != null) s += `<line class="ref" x1="${x - banda * .42}" x2="${x + banda * .42}" y1="${y(d.ref)}" y2="${y(d.ref)}"/>`;
-      if (i % cada === 0) s += `<text class="eje" x="${x}" y="${H - 8}" text-anchor="middle">${d.et}</text>`;
+      if ((desdeFin ? datos.length - 1 - i : i) % cada === 0) s += `<text class="eje" x="${x}" y="${H - 8}" text-anchor="middle">${d.et}</text>`;
       if (d.marca) s += `<text class="valor" x="${x}" y="${y(d.v) - 7}" text-anchor="middle">${nro(d.v)}</text>`;
     });
     if (media) s += `<line class="ref" x1="${iz}" x2="${W - de}" y1="${y(media.v)}" y2="${y(media.v)}"/>`;
