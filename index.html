@@ -5,13 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Establecimiento El Chavo: el tiempo y las lluvias de Las Parejas</title>
   <meta name="description" content="Pronóstico del tiempo y registro diario de lluvias en Las Parejas, Santa Fe, desde 1984: totales por mes y por año, promedios y comparaciones.">
+  <link rel="canonical" href="https://fatcomputacion.com.ar/lluvias/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- Para compartir en Facebook, WhatsApp y otras redes -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:site_name" content="Establecimiento El Chavo">
+  <meta property="og:url" content="https://fatcomputacion.com.ar/lluvias/">
+  <meta property="og:title" content="El tiempo y las lluvias de Las Parejas">
+  <meta property="og:description" content="Cuánto llovió hoy, el pronóstico para 7 días y todas las lluvias desde 1984.">
+  <meta property="og:image" content="https://fatcomputacion.com.ar/lluvias/img/compartir.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo del burrito y nombre Establecimiento El Chavo sobre un amanecer en el campo">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Datos para Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "https://fatcomputacion.com.ar/lluvias/#sitio", "url": "https://fatcomputacion.com.ar/lluvias/", "name": "Establecimiento El Chavo", "alternateName": "El tiempo y las lluvias de Las Parejas", "description": "Pronóstico del tiempo y registro diario de lluvias en Las Parejas, Santa Fe, desde 1984: totales por mes y por año, promedios y comparaciones.", "inLanguage": "es-AR" },
+      { "@type": "Dataset", "name": "Registro diario de lluvias de Las Parejas, Santa Fe", "description": "Milímetros de lluvia caídos por día en Las Parejas, Santa Fe, Argentina, anotados en forma continua desde 1984 en Establecimiento El Chavo.", "url": "https://fatcomputacion.com.ar/lluvias/", "inLanguage": "es-AR", "isAccessibleForFree": true, "temporalCoverage": "1984-01-01/..", "variableMeasured": "Lluvia diaria en milímetros",
+        "creator": { "@type": "Organization", "name": "Establecimiento El Chavo", "url": "https://fatcomputacion.com.ar/lluvias/", "logo": "https://fatcomputacion.com.ar/lluvias/img/icono-180.png" },
+        "spatialCoverage": { "@type": "Place", "name": "Las Parejas, Santa Fe, Argentina", "geo": { "@type": "GeoCoordinates", "latitude": -32.68478, "longitude": -61.51637 } } }
+    ]
+  }
+  </script>
   <meta name="theme-color" content="#17301F">
   <link rel="icon" type="image/svg+xml" href="img/burro.svg">
   <link rel="apple-touch-icon" href="img/icono-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/estilos.css?v=5">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -31,6 +58,21 @@
   </header>
   <p id="aviso" class="aviso" role="status" hidden></p>
   <main id="contenido" tabindex="-1"><p class="cargando ancho">Leyendo los registros…</p></main>
+  <section class="sugerencias" id="sugerencias" aria-labelledby="sug-titulo">
+    <div class="ancho">
+      <div>
+        <h2 id="sug-titulo">¿Qué le agregarías a la página?</h2>
+        <p>Contanos tu idea. No hace falta dejar ningún dato personal.</p>
+      </div>
+      <button type="button" class="boton" id="sug-abrir" aria-expanded="false" aria-controls="sug-form">Sugerencias</button>
+      <form id="sug-form" hidden novalidate>
+        <label for="sug-texto">Tu sugerencia</label>
+        <textarea id="sug-texto" name="texto" rows="5" maxlength="1500" required aria-describedby="sug-estado"></textarea>
+        <label class="oculto" aria-hidden="true">No completar <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+        <div class="sug-pie"><button type="submit" class="boton">Enviar</button><p id="sug-estado" role="status"></p></div>
+      </form>
+    </div>
+  </section>
   <footer class="pie">
     <div class="ancho">
       <img class="pie-burro" src="img/burro.svg" width="160" height="160" alt="" loading="lazy">
@@ -53,11 +95,12 @@
   </footer>
   <div id="globo" class="globo" hidden></div>
   <noscript><p class="ancho">Esta página necesita JavaScript para mostrar los registros.</p></noscript>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/datos.js?v=5"></script>
-  <script src="js/graficos.js?v=5"></script>
-  <script src="js/clima.js?v=5"></script>
-  <script src="js/inicio.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/datos.js?v=6"></script>
+  <script src="js/graficos.js?v=6"></script>
+  <script src="js/clima.js?v=6"></script>
+  <script src="js/inicio.js?v=6"></script>
+  <script src="js/sugerencias.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

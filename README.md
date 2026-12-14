@@ -27,7 +27,7 @@ Para empezar un año nuevo no hay que crear nada: aparece solo, en la web y en l
 
 ## Publicar
 
-Es un sitio estático, sin instalación. Copiar al hosting, dentro de la carpeta `lluvias`:
+No necesita instalación, solo un hosting con PHP para las sugerencias. Copiar al hosting, dentro de la carpeta `lluvias`:
 
 ```
 index.html
@@ -35,7 +35,13 @@ css/
 img/
 js/
 datos/
+sugerencias.php
+sugerencias-config.php
 ```
+
+`sugerencias-config.php` no está en el repositorio: se crea copiando `sugerencias-config.ejemplo.php` y completando el correo de destino, el remitente (del mismo dominio que la página) y una clave al azar. Los límites contra envíos masivos están al principio de `sugerencias.php`.
+
+Si la página cambia de dirección, actualizar `https://fatcomputacion.com.ar/lluvias/` en el encabezado de `index.html`: la usan Google y Facebook.
 
 Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.html` para que los navegadores no usen la versión vieja.
 
@@ -49,9 +55,12 @@ Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.ht
 | `js/inicio.js` | Página de inicio: pronóstico y lluvia del momento |
 | `js/graficos.js` | Dibuja los gráficos en SVG |
 | `js/app.js` | Pantallas: resumen, todos los años, un año, comparar y consultas |
+| `js/sugerencias.js` | Formulario de sugerencias, arriba del pie |
+| `sugerencias.php` | Recibe la sugerencia, frena los envíos automáticos y la manda por correo |
 | `css/estilos.css` | Diseño, incluida la versión para PDF |
 | `img/burro.svg` | Logo: se usa en la cabecera, el pie y el ícono de la pestaña |
 | `img/*.webp` | Fotos. Las que terminan en `-alto` son el recorte para celular |
+| `img/compartir.jpg` | Miniatura que se ve al compartir la página en Facebook o WhatsApp |
 | `datos/lluvias.csv` | Copia de respaldo que se usa si Google no responde |
 | `herramientas/migrar_excel.py` | Conversión del Excel original (se usó una sola vez) |
 
@@ -71,4 +80,4 @@ La portada cambia de foto según el cielo del momento: despejado, algo nublado, 
 python -m http.server 8123
 ```
 
-Y abrir `http://localhost:8123`.
+Y abrir `http://localhost:8123`. Así se ve todo, pero el envío de sugerencias solo funciona en un servidor con PHP.

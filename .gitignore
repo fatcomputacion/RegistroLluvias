@@ -13,6 +13,8 @@ __pycache__/
 *credenciales*
 *secret*
 .ftpconfig
+sugerencias-config.php
+sugerencias-*.json
 sftp-config.json
 
 # Trabajo de diseño

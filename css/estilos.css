@@ -215,6 +215,17 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ranking b { vertical-align: middle; }
 .tira { display: inline-block; vertical-align: middle; height: 16px; width: calc(var(--v) * 80%); background: var(--s1); border-radius: 0 4px 4px 0; margin-right: .6rem; }
 
+/* Sugerencias, arriba del pie en todas las pantallas */
+.sugerencias { background: var(--cabecera); }
+.sugerencias .ancho { padding-block: clamp(2.5rem, 5vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: center; }
+.sugerencias h2 + p { margin-top: .6rem; }
+.sugerencias form { grid-column: 1 / -1; display: grid; gap: .6rem; }
+.sugerencias label { font-weight: 600; }
+.sugerencias textarea { font: inherit; width: 100%; min-height: 9rem; padding: 1rem 1.1rem; border: 2px solid var(--borde); border-radius: 12px; background: var(--hoja); color: var(--tinta); resize: vertical; }
+.sug-pie { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; min-height: 3rem; }
+#sug-estado { font-weight: 600; }
+#sug-estado.mal { color: #A23A1B; }
+
 /* Pie */
 .pie { background: var(--monte); color: #fff; }
 .pie .ancho { padding-block: clamp(3rem, 6vw, 5.5rem) 2rem; display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 3vw, 3rem); align-items: center; }
@@ -281,6 +292,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .largo { display: none; } .corto { display: inline; }
   .modos { display: flex; } .modos button { flex: 1; padding-inline: .75rem; line-height: 1.2; }
   .pie .ancho { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .sugerencias .ancho { grid-template-columns: minmax(0, 1fr); } #sug-abrir { justify-self: start; }
 }
 @media (max-width: 700px) {
   .dias { grid-template-columns: minmax(0, 1fr); }
@@ -301,7 +313,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   html { font-size: 10pt; }
   body { --papel: #fff; font-size: 10pt; }
   .ancho { max-width: none; padding-inline: 0; }
-  nav, .menu, .boton, .filtros label, .modos, .preguntas, .frase, .globo, .saltar, .solo-pantalla, .fotos, .pie-burro, .pie .nombre, .entrada .foto, .homenaje .foto { display: none !important; }
+  nav, .menu, .boton, .filtros label, .modos, .preguntas, .frase, .globo, .saltar, .solo-pantalla, .sugerencias, .fotos, .pie-burro, .pie .nombre, .entrada .foto, .homenaje .foto { display: none !important; }
   .barra, [data-pantalla=inicio] .barra { position: static; background: none; color: var(--tinta); }
   .barra .ancho { padding-block: 0 3mm; }
   .marca, [data-pantalla=inicio] .marca { font-size: 15pt; gap: 3mm; } .marca img, [data-pantalla=inicio] .marca img { width: 11mm; height: 11mm; }
