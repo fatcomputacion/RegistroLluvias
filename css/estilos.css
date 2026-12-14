@@ -98,12 +98,14 @@ main > .bloque:last-child { margin-bottom: clamp(4.5rem, 9vw, 8rem); }
 .seguir { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .75rem; max-width: none; }
 .treinta { margin-bottom: clamp(4.5rem, 9vw, 8.5rem); }
 
-/* Inicio: homenaje */
-.homenaje { position: relative; min-height: min(92svh, 56rem); display: grid; color: var(--tinta); background: #DDB65C; overflow: hidden; }
-.homenaje picture img { object-position: 20% 100%; }
-.homenaje .foto .padres { inset: auto max(var(--margen) - 2rem, 50% - 46rem) 0 auto; width: min(50%, 47rem); height: auto; }
-.homenaje .ancho > div { max-width: 47%; }
-.homenaje .ancho { position: relative; padding-block: clamp(2.5rem, 5vw, 5rem); }
+/* Inicio: homenaje. El horizonte de la foto queda siempre al 65 % del alto y el texto ocupa la fila de arriba (64 %):
+   si no entra, el banner crece. Así nunca cae sobre el cerco, sea cual sea la forma de la ventana. */
+.homenaje { position: relative; min-height: min(92svh, 56rem); display: grid; grid-template-rows: 64fr 36fr; color: var(--tinta); background: #DDB65C; overflow: hidden; }
+.homenaje picture img { object-position: 20% 65%; }
+.homenaje .foto .padres { inset: auto max(var(--margen) - 2rem, 50% - 46rem) 0 auto; width: min(50%, 47rem); height: auto; max-height: 94%; object-fit: contain; object-position: 100% 100%; }
+.homenaje .ancho > div { max-width: min(43%, 42rem); }
+/* En monitores muy anchos el texto se corre a la izquierda, para no quedar sobre el molino. */
+.homenaje .ancho { position: relative; max-width: max(96rem, 20vw + 76rem); padding-block: clamp(2.5rem, 5vw, 5rem) 1rem; }
 .homenaje h2 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); line-height: .95; max-width: 11em; }
 .homenaje h2 span { white-space: nowrap; }
 .homenaje p { margin-top: 1.25rem; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem); line-height: 1.4; font-weight: 500; max-width: 20em; }
