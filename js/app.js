@@ -111,7 +111,7 @@ function anios() {
 
 /* ---------- Un año ---------- */
 function anio(pedido) {
-  if (Datos.mes[pedido]) E.anio = +pedido;
+  if (Object.hasOwn(Datos.mes, pedido)) E.anio = +pedido;
   const a = E.anio ??= Datos.hoy.a, enCurso = a === Datos.hoy.a, total = Datos.total[a];
   const regs = Datos.registros.filter(r => r.a === a), dif = Math.round(total - Datos.promedioAnual());
   const fuerte = regs.reduce((m, r) => !m || r.mm > m.mm ? r : m, null);
@@ -281,5 +281,6 @@ Datos.cargar().then(() => {
   ir(true);
 }).catch(e => {
   console.error(e);
-  main.innerHTML = `<div class="ancho pantalla"><h1>No se pudieron leer los registros</h1><p>Revisá la conexión a internet y volvé a intentar.</p><p><button class="boton" type="button" onclick="location.reload()">Volver a intentar</button></p></div>`;
+  main.innerHTML = `<div class="ancho pantalla"><h1>No se pudieron leer los registros</h1><p>Revisá la conexión a internet y volvé a intentar.</p><p><button class="boton" type="button">Volver a intentar</button></p></div>`;
+  $("button", main).onclick = () => location.reload();
 });

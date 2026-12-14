@@ -30,6 +30,7 @@ Para empezar un año nuevo no hay que crear nada: aparece solo, en la web y en l
 No necesita instalación, solo un hosting con PHP para las sugerencias. Copiar al hosting, dentro de la carpeta `lluvias`:
 
 ```
+.htaccess
 index.html
 css/
 img/
@@ -55,6 +56,8 @@ Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.ht
 | `js/inicio.js` | Página de inicio: pronóstico y lluvia del momento |
 | `js/graficos.js` | Dibuja los gráficos en SVG |
 | `js/app.js` | Pantallas: resumen, todos los años, un año, comparar y consultas |
+| `js/analitica.js` | Google Analytics: se activa al completar `analytics` en `js/config.js` |
+| `.htaccess` | Protecciones del servidor. Si la página empieza a usar otro servicio externo, hay que agregarlo ahí |
 | `js/sugerencias.js` | Formulario de sugerencias, arriba del pie |
 | `sugerencias.php` | Recibe la sugerencia, frena los envíos automáticos y la manda por correo |
 | `css/estilos.css` | Diseño, incluida la versión para PDF |

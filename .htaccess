@@ -1,0 +1,12 @@
+# Protecciones de la carpeta de lluvias. Se suman a las del sitio principal.
+Options -Indexes
+
+<FilesMatch "^sugerencias-(config|[0-9a-f]+\.json)">
+  Require all denied
+</FilesMatch>
+
+# Lista cerrada de sitios de los que la página puede traer cosas:
+# Google Fonts, la planilla, el pronóstico y Google Analytics.
+<IfModule mod_headers.c>
+  Header set Content-Security-Policy "default-src 'none'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://docs.google.com https://api.open-meteo.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'"
+</IfModule>
