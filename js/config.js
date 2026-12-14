@@ -10,5 +10,5 @@ const CONFIG = {
   latitud: -32.68478,
   longitud: -61.51637,
   zona: "America/Argentina/Cordoba",
-  analytics: "", // identificador de Google Analytics, por ejemplo "G-XXXXXXXXXX"
+  analytics: "G-943C0FE9SB", // identificador de Google Analytics; vacío lo desactiva
 };
