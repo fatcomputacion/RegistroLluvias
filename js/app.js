@@ -184,6 +184,7 @@ function compararMes(modos) {
 
 /* ---------- Consultas ---------- */
 const PREGUNTAS = [
+  ["¿Querés saber si llovió el día que naciste?", { que: "nacer", orden: "mas" }],
   ["¿Cuál fue el año más lluvioso?", { que: "anios", orden: "mas" }], ["¿Y el menos lluvioso?", { que: "anios", orden: "menos" }],
   ["¿En qué 3 años seguidos llovió más?", { que: "trienios", orden: "mas" }], ["¿Cuál fue el mes con más lluvia?", { que: "meses", orden: "mas" }],
   ["¿Qué día llovió más?", { que: "dias", orden: "mas" }], ["¿Cuánto fue lo máximo sin llover?", { que: "secas", orden: "mas" }]];
@@ -202,9 +203,42 @@ function responder(C, mes) {
   return l.sort((x, y) => signo * (x.v - y.v) || y.a - x.a);
 }
 
-function consultas() {
+// Respuesta para una fecha de nacimiento: [título, detalle, aclaración].
+function diaQueNaciste({ d, m, a }) {
+  const { hoy } = Datos, lugar = CONFIG.lugar.split(",")[0];
+  if (!d || !m || !a) return ["Elegí el día, el mes y el año", `El registro tiene todas las lluvias de ${lugar} desde el ${fecha(Datos.registros[0])}.`];
+  const n = Datos.nroDia(a, m, d), dia = `${SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]} ${fecha({ d, m, a })}`;
+  if (n > hoy.n) return ["Esa fecha todavía no llegó", `Elegí un día hasta el ${fecha(hoy)}.`];
+  const deHoy = n === hoy.n ? lluviaDeHoy() : null, mm = deHoy ? deHoy.mm : Datos.porDia.get(n) || 0;
+  const nota = deHoy && !deHoy.cerrado ? "El día todavía no terminó, así que puede cambiar." : "";
+  if (mm) return [`Sí, ${mm === 1 ? "llovió" : "llovieron"} ${nro(mm)} mm`, `El ${dia} llovió en ${lugar}.`, nota];
+  const antes = Datos.registros.findLast(x => x.n < n), despues = Datos.registros.find(x => x.n > n);
+  const cerca = [antes && { ...antes, t: "antes", f: n - antes.n }, despues && { ...despues, t: "después", f: despues.n - n }].filter(Boolean).sort((x, y) => x.f - y.f)[0];
+  return ["No, ese día no llovió", `El ${dia} no hay lluvia registrada en ${lugar}.`, nota || (cerca ? `La lluvia más cercana fue ${plural(cerca.f, "día", "días")} ${cerca.t}, el ${fecha(cerca)}: ${nro(cerca.mm)} mm.` : "")];
+}
+
+function consultas(dato) {
   const prim = Datos.anios[0], { hoy } = Datos;
-  const C = E.consulta ??= { que: "anios", orden: "mas", mes: 0, desde: prim, hasta: hoy.a, n: 10 };
+  const C = E.consulta ??= { que: "anios", orden: "mas", mes: 0, desde: prim, hasta: hoy.a, n: 10, nac: { d: 0, m: 0, a: 0 } };
+  if (dato === "nacimiento") Object.assign(C, PREGUNTAS[0][1]); // enlace directo: #consultas/nacimiento
+  const encabezado = franja("Consultas", '<span class="solo-pantalla">Elegí una pregunta o armá la tuya.</span>', `
+    <div class="preguntas">${PREGUNTAS.map(([t, q], i) => `<button type="button" data-q="${i}" aria-pressed="${q.que === C.que && q.orden === C.orden && (C.que === "nacer" || !C.mes && C.desde === prim && C.hasta === hoy.a)}">${t}</button>`).join("")}</div>`);
+  const alElegir = () => main.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { Object.assign(C, PREGUNTAS[b.dataset.q][1], { mes: 0, desde: prim, hasta: hoy.a }); consultas(); $(`[data-q="${b.dataset.q}"]`).focus(); });
+  if (C.que === "nacer") {
+    const N = C.nac, lista = (k, nombre, o) => `<select data-n="${k}" aria-label="${nombre}">${opciones([[0, nombre.toLowerCase()], ...o], N[k])}</select>`;
+    const [titulo, detalle, nota] = diaQueNaciste(N);
+    main.innerHTML = `${encabezado}
+    <p class="frase">Nací el ${lista("d", "Día", Array.from({ length: Datos.diasDelMes(N.a || 2000, N.m || 1) }, (_, i) => [i + 1, i + 1]))} de ${lista("m", "Mes", MESES.map((m, i) => [i + 1, m]))} de ${lista("a", "Año", aniosDesc().map(a => [a, a]))}</p>
+    <section class="respuesta" aria-live="polite"><h2>${titulo}</h2><p>${detalle}</p>${nota ? `<p>${nota}</p>` : ""}</section></div>`;
+    main.querySelectorAll("[data-n]").forEach(e => e.onchange = () => {
+      N[e.dataset.n] = +e.value;
+      N.d = Math.min(N.d, Datos.diasDelMes(N.a || 2000, N.m || 1)); // por ejemplo, del 31 al 30 si el mes es más corto
+      consultas(); $(`[data-n=${e.dataset.n}]`).focus();
+      if (N.d && N.m && N.a) $(".respuesta").scrollIntoView({ block: "nearest" }); // en el celular queda abajo
+    });
+    alElegir();
+    return dibujar(() => {});
+  }
   const conMes = C.que === "meses" || C.que === "dias", conOrden = C.que !== "dias" && C.que !== "secas", mes = conMes ? C.mes : 0;
   if (!conOrden) C.orden = "mas";
   const l = responder(C, mes), p = l[0], visto = C.n ? l.slice(0, C.n) : l, max = Math.max(1, ...l.map(x => x.v));
@@ -218,8 +252,7 @@ function consultas() {
   const pedido = { anios: "Años", trienios: "Períodos de 3 años", meses: "Meses" + delMes, dias: "Días" + delMes, secas: "Períodos sin lluvia más largos" }[C.que] +
     (secas ? "" : C.orden === "mas" ? " con más lluvia" : " con menos lluvia") + `, de ${C.desde} a ${C.hasta}`;
   const s = (k, nombre, o) => `<select data-c="${k}" aria-label="${nombre}">${opciones(o, C[k])}</select>`;
-  main.innerHTML = `${franja("Consultas", '<span class="solo-pantalla">Elegí una pregunta o armá la tuya.</span>', `
-    <div class="preguntas">${PREGUNTAS.map(([t, q], i) => `<button type="button" data-q="${i}" aria-pressed="${q.que === C.que && q.orden === C.orden && !mes && C.desde === prim && C.hasta === hoy.a}">${t}</button>`).join("")}</div>`)}
+  main.innerHTML = `${encabezado}
     <p class="frase">Mostrar ${s("n", "Cantidad", [[5, "5"], [10, "10"], [20, "20"], [0, "todos los"]])} ${s("que", "Qué buscar", [["anios", "años"], ["trienios", "períodos de 3 años"], ["meses", "meses"], ["dias", "días"], ["secas", "períodos sin lluvia"]])}
       ${conOrden ? s("orden", "Orden", [["mas", "con más lluvia"], ["menos", "con menos lluvia"]]) : secas ? "más largos" : "con más lluvia"}
       ${conMes ? "en " + s("mes", "Mes", [[0, "cualquier mes"], ...MESES.map((m, i) => [i + 1, m])]) : ""} entre ${s("desde", "Desde", Datos.anios.map(a => [a, a]))} y ${s("hasta", "Hasta", aniosDesc().map(a => [a, a]))}</p>
@@ -232,7 +265,7 @@ function consultas() {
     if (C.desde > C.hasta) k === "desde" ? C.hasta = C.desde : C.desde = C.hasta;
     consultas(); $(`[data-c=${k}]`)?.focus();
   });
-  main.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { Object.assign(C, PREGUNTAS[b.dataset.q][1], { mes: 0, desde: prim, hasta: hoy.a }); consultas(); $(`[data-q="${b.dataset.q}"]`).focus(); });
+  alElegir();
   dibujar(() => {});
 }
 
