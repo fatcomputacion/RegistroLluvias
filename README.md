@@ -36,13 +36,14 @@ css/
 img/
 js/
 datos/
+nacimiento/
 sugerencias.php
 sugerencias-config.php
 ```
 
 `sugerencias-config.php` no está en el repositorio: se crea copiando `sugerencias-config.ejemplo.php` y completando el correo de destino, el remitente (del mismo dominio que la página) y una clave al azar. Los límites contra envíos masivos están al principio de `sugerencias.php`.
 
-Si la página cambia de dirección, actualizar `https://fatcomputacion.com.ar/lluvias/` en el encabezado de `index.html`: la usan Google y Facebook.
+Si la página cambia de dirección, actualizar `https://fatcomputacion.com.ar/lluvias/` en el encabezado de `index.html`, en `nacimiento/index.html` y en `js/compartir.js`: la usan Google y Facebook.
 
 Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.html` para que los navegadores no usen la versión vieja.
 
@@ -56,6 +57,8 @@ Después de cambiar un `.css` o un `.js`, subir el número de `?v=` en `index.ht
 | `js/inicio.js` | Página de inicio: pronóstico y lluvia del momento |
 | `js/graficos.js` | Dibuja los gráficos en SVG |
 | `js/app.js` | Pantallas: resumen, todos los años, un año, comparar y consultas |
+| `js/compartir.js` | Tarjeta y botones para compartir el resultado del día de nacimiento |
+| `nacimiento/` | Dirección para compartir esa pregunta con miniatura propia (`img/nacimiento.jpg`); lleva a `#consultas/nacimiento` |
 | `js/analitica.js` | Google Analytics: se activa al completar `analytics` en `js/config.js` |
 | `.htaccess` | Protecciones del servidor. Si la página empieza a usar otro servicio externo, hay que agregarlo ahí |
 | `js/sugerencias.js` | Formulario de sugerencias, arriba del pie |

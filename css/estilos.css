@@ -205,6 +205,11 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .respuesta { margin-top: clamp(2rem, 4vw, 3.5rem); }
 .respuesta h2 { font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem); }
 .respuesta p { margin-top: .75rem; }
+.compartir { margin-top: clamp(2rem, 4vw, 3.5rem); display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.compartir canvas { width: 100%; height: auto; display: block; border-radius: 12px; }
+.compartir p { margin-top: .75rem; }
+.compartir .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.compartir .estado { min-height: 1.5em; font-weight: 600; }
 .ranking { width: 100%; margin-top: 1.75rem; }
 .ranking th, .ranking td { text-align: left; padding: .65rem .75rem; }
 .ranking tbody tr:nth-child(odd) { background: var(--cabecera); }
@@ -292,6 +297,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .largo { display: none; } .corto { display: inline; }
   .modos { display: flex; } .modos button { flex: 1; padding-inline: .75rem; line-height: 1.2; }
   .pie .ancho { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .compartir { grid-template-columns: minmax(0, 1fr); } .compartir canvas { max-width: 17rem; }
   .sugerencias .ancho { grid-template-columns: minmax(0, 1fr); } #sug-abrir { justify-self: start; }
 }
 @media (max-width: 700px) {
@@ -313,7 +319,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   html { font-size: 10pt; }
   body { --papel: #fff; font-size: 10pt; }
   .ancho { max-width: none; padding-inline: 0; }
-  nav, .menu, .boton, .filtros label, .modos, .preguntas, .frase, .globo, .saltar, .solo-pantalla, .sugerencias, .fotos, .pie-burro, .pie .nombre, .entrada .foto, .homenaje .foto { display: none !important; }
+  nav, .menu, .boton, .filtros label, .modos, .preguntas, .frase, .globo, .saltar, .solo-pantalla, .compartir, .sugerencias, .fotos, .pie-burro, .pie .nombre, .entrada .foto, .homenaje .foto { display: none !important; }
   .barra, [data-pantalla=inicio] .barra { position: static; background: none; color: var(--tinta); }
   .barra .ancho { padding-block: 0 3mm; }
   .marca, [data-pantalla=inicio] .marca { font-size: 15pt; gap: 3mm; } .marca img, [data-pantalla=inicio] .marca img { width: 11mm; height: 11mm; }

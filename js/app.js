@@ -203,18 +203,18 @@ function responder(C, mes) {
   return l.sort((x, y) => signo * (x.v - y.v) || y.a - x.a);
 }
 
-// Respuesta para una fecha de nacimiento: [título, detalle, aclaración].
+// Respuesta para una fecha de nacimiento: [título, detalle, aclaración, datos para compartir].
 function diaQueNaciste({ d, m, a }) {
   const { hoy } = Datos, lugar = CONFIG.lugar.split(",")[0];
   if (!d || !m || !a) return ["Elegí el día, el mes y el año", `El registro tiene todas las lluvias de ${lugar} desde el ${fecha(Datos.registros[0])}.`];
   const n = Datos.nroDia(a, m, d), dia = `${SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]} ${fecha({ d, m, a })}`;
   if (n > hoy.n) return ["Esa fecha todavía no llegó", `Elegí un día hasta el ${fecha(hoy)}.`];
   const deHoy = n === hoy.n ? lluviaDeHoy() : null, mm = deHoy ? deHoy.mm : Datos.porDia.get(n) || 0;
-  const nota = deHoy && !deHoy.cerrado ? "El día todavía no terminó, así que puede cambiar." : "";
-  if (mm) return [`Sí, ${mm === 1 ? "llovió" : "llovieron"} ${nro(mm)} mm`, `El ${dia} llovió en ${lugar}.`, nota];
+  const nota = deHoy && !deHoy.cerrado ? "El día todavía no terminó, así que puede cambiar." : "", tarjeta = nota ? null : { mm, dia, lugar };
+  if (mm) return [`Sí, ${mm === 1 ? "llovió" : "llovieron"} ${nro(mm)} mm`, `El ${dia} llovió en ${lugar}.`, nota, tarjeta];
   const antes = Datos.registros.findLast(x => x.n < n), despues = Datos.registros.find(x => x.n > n);
   const cerca = [antes && { ...antes, t: "antes", f: n - antes.n }, despues && { ...despues, t: "después", f: despues.n - n }].filter(Boolean).sort((x, y) => x.f - y.f)[0];
-  return ["No, ese día no llovió", `El ${dia} no hay lluvia registrada en ${lugar}.`, nota || (cerca ? `La lluvia más cercana fue ${plural(cerca.f, "día", "días")} ${cerca.t}, el ${fecha(cerca)}: ${nro(cerca.mm)} mm.` : "")];
+  return ["No, ese día no llovió", `El ${dia} no hay lluvia registrada en ${lugar}.`, nota || (cerca ? `La lluvia más cercana fue ${plural(cerca.f, "día", "días")} ${cerca.t}, el ${fecha(cerca)}: ${nro(cerca.mm)} mm.` : ""), tarjeta];
 }
 
 function consultas(dato) {
@@ -226,10 +226,11 @@ function consultas(dato) {
   const alElegir = () => main.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { Object.assign(C, PREGUNTAS[b.dataset.q][1], { mes: 0, desde: prim, hasta: hoy.a }); consultas(); $(`[data-q="${b.dataset.q}"]`).focus(); });
   if (C.que === "nacer") {
     const N = C.nac, lista = (k, nombre, o) => `<select data-n="${k}" aria-label="${nombre}">${opciones([[0, nombre.toLowerCase()], ...o], N[k])}</select>`;
-    const [titulo, detalle, nota] = diaQueNaciste(N);
+    const [titulo, detalle, nota, tarjeta] = diaQueNaciste(N);
     main.innerHTML = `${encabezado}
     <p class="frase">Nací el ${lista("d", "Día", Array.from({ length: Datos.diasDelMes(N.a || 2000, N.m || 1) }, (_, i) => [i + 1, i + 1]))} de ${lista("m", "Mes", MESES.map((m, i) => [i + 1, m]))} de ${lista("a", "Año", aniosDesc().map(a => [a, a]))}</p>
-    <section class="respuesta" aria-live="polite"><h2>${titulo}</h2><p>${detalle}</p>${nota ? `<p>${nota}</p>` : ""}</section></div>`;
+    <section class="respuesta" aria-live="polite"><h2>${titulo}</h2><p>${detalle}</p>${nota ? `<p>${nota}</p>` : ""}</section>${tarjeta ? `<section class="compartir"></section>` : ""}</div>`;
+    if (tarjeta) Compartir.montar($(".compartir"), tarjeta);
     main.querySelectorAll("[data-n]").forEach(e => e.onchange = () => {
       N[e.dataset.n] = +e.value;
       N.d = Math.min(N.d, Datos.diasDelMes(N.a || 2000, N.m || 1)); // por ejemplo, del 31 al 30 si el mes es más corto
