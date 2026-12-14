@@ -19,3 +19,6 @@ sftp-config.json
 
 # Trabajo de diseño
 .taste-skill/
+
+# Copia lista para subir por FTP (incluye la configuración privada)
+/publicar/
