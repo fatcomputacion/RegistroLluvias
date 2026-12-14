@@ -6,6 +6,7 @@ const { nro } = Graficos;
 const $ = (s, r = document) => r.querySelector(s);
 const main = $("#contenido");
 const mayus = s => s[0].toUpperCase() + s.slice(1);
+const minus = s => s[0].toLowerCase() + s.slice(1);
 const fecha = f => `${f.d} de ${MESES[f.m - 1]} de ${f.a}`;
 const plural = (n, uno, varios) => `${nro(n)} ${n === 1 ? uno : varios}`;
 const etiquetaDia = i => { const f = new Date(Date.UTC(2000, 0, 1 + i)); return `${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}`; };
@@ -210,11 +211,37 @@ function diaQueNaciste({ d, m, a }) {
   const n = Datos.nroDia(a, m, d), dia = `${SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]} ${fecha({ d, m, a })}`;
   if (n > hoy.n) return ["Esa fecha todavía no llegó", `Elegí un día hasta el ${fecha(hoy)}.`];
   const deHoy = n === hoy.n ? lluviaDeHoy() : null, mm = deHoy ? deHoy.mm : Datos.porDia.get(n) || 0;
-  const nota = deHoy && !deHoy.cerrado ? "El día todavía no terminó, así que puede cambiar." : "", tarjeta = nota ? null : { mm, dia, lugar };
-  if (mm) return [`Sí, ${mm === 1 ? "llovió" : "llovieron"} ${nro(mm)} mm`, `El ${dia} llovió en ${lugar}.`, nota, tarjeta];
+  const nota = deHoy && !deHoy.cerrado ? "El día todavía no terminó, así que puede cambiar." : "", verbo = mm === 1 ? "llovió" : "llovieron";
+  const tarjeta = nota ? null : {
+    seco: !mm, pagina: "nacimiento/", titulo: "Compartí tu resultado", archivo: "el-dia-que-naci", lema: "¿Llovió el día que naciste?",
+    renglones: [...(mm ? [["El día que nací", 130, true], [verbo, 130, true], [`${nro(mm)} mm`, 380, true]] : [["El día que nací", 130, true], ["no llovió", 380, true]]), [mayus(dia), 46], [`en ${lugar}`, 46]],
+    frase: `El día que nací, ${dia}, ${mm ? `${verbo} ${nro(mm)} mm` : "no llovió"} en ${lugar}. ¿Y el día que naciste vos?`,
+  };
+  if (mm) return [`Sí, ${verbo} ${nro(mm)} mm`, `El ${dia} llovió en ${lugar}.`, nota, tarjeta];
   const antes = Datos.registros.findLast(x => x.n < n), despues = Datos.registros.find(x => x.n > n);
   const cerca = [antes && { ...antes, t: "antes", f: n - antes.n }, despues && { ...despues, t: "después", f: despues.n - n }].filter(Boolean).sort((x, y) => x.f - y.f)[0];
   return ["No, ese día no llovió", `El ${dia} no hay lluvia registrada en ${lugar}.`, nota || (cerca ? `La lluvia más cercana fue ${plural(cerca.f, "día", "días")} ${cerca.t}, el ${fecha(cerca)}: ${nro(cerca.mm)} mm.` : ""), tarjeta];
+}
+
+// Tarjeta para compartir la respuesta principal de una consulta. l: lista ordenada; mes: 0 o el mes elegido.
+function tarjetaDe(C, l, mes) {
+  const p = l[0], mas = C.orden !== "menos", mm = `${nro(p.v)} mm`, lugar = CONFIG.lugar.split(",")[0];
+  const nombreMes = mes ? MESES[mes - 1] : "", sinGota = C.que === "meses" && !p.v ? l.filter(x => !x.v).length : 0;
+  // El año en curso no participa en las consultas por año.
+  const fin = C.que === "anios" || C.que === "trienios" ? Math.min(C.hasta, Datos.completos.at(-1)) : C.hasta;
+  const [arriba, grande, abajo] = sinGota ? ["Sin una gota", plural(sinGota, "mes", "meses"), mes ? `de ${nombreMes}` : ""] : {
+    anios: () => [`El año ${mas ? "más" : "menos"} lluvioso`, p.t, mm],
+    trienios: () => [`Los 3 años seguidos ${mas ? "más" : "menos"} lluviosos`, p.t, `${mm} por año`],
+    meses: () => [`El ${nombreMes || "mes"} ${mas ? "más" : "menos"} lluvioso`, mes ? String(p.a) : p.t, mm],
+    dias: () => [`El día${mes ? ` de ${nombreMes}` : ""} que más llovió`, mm, p.t],
+    secas: () => ["Lo máximo sin llover", plural(p.v, "día", "días"), p.t],
+  }[C.que]();
+  const periodo = `${lugar}, ${C.desde === fin ? `en ${fin}` : `de ${C.desde} a ${fin}`}`;
+  return {
+    seco: !mas || C.que === "secas", pagina: "consultas/", titulo: "Compartí este dato", archivo: "lluvias-las-parejas", lema: `Las lluvias de ${lugar}`,
+    renglones: [[arriba, 110, true], [grande, 380, true], ...(abajo ? [[abajo, 110, true]] : []), [periodo, 46]],
+    frase: `${arriba}: ${minus(grande)}${abajo ? (sinGota ? " " : ", ") + minus(abajo) : ""} (${periodo}). Mirá más datos acá:`,
+  };
 }
 
 function consultas(dato) {
@@ -258,9 +285,17 @@ function consultas(dato) {
       ${conOrden ? s("orden", "Orden", [["mas", "con más lluvia"], ["menos", "con menos lluvia"]]) : secas ? "más largos" : "con más lluvia"}
       ${conMes ? "en " + s("mes", "Mes", [[0, "cualquier mes"], ...MESES.map((m, i) => [i + 1, m])]) : ""} entre ${s("desde", "Desde", Datos.anios.map(a => [a, a]))} y ${s("hasta", "Hasta", aniosDesc().map(a => [a, a]))}</p>
     <section class="respuesta" aria-live="polite"><h2>${resp}</h2><p>${pedido}.</p></section>
+    ${p ? `<p class="abrir"><button type="button" class="boton" id="compartir-dato" aria-expanded="false" aria-controls="tarjeta">Compartir este dato</button></p><section class="compartir" id="tarjeta" hidden></section>` : ""}
     ${p ? `<table class="ranking"><thead><tr><th scope="col">Puesto</th><th scope="col">${{ anios: "Año", trienios: "Años", meses: "Mes", dias: "Día", secas: "Período" }[C.que]}</th><th scope="col">${secas ? "Días" : C.que === "trienios" ? "Promedio anual (mm)" : "Milímetros"}</th></tr></thead>
       <tbody>${visto.map(x => `<tr><td>${l.findIndex(z => z.v === x.v) + 1}</td><th scope="row"><a href="#anio/${x.a}">${x.t}</a></th><td><span class="tira" style="--v:${(x.v / max).toFixed(3)}"></span><b>${nro(x.v)}</b></td></tr>`).join("")}</tbody></table>` : ""}
     ${aviso ? `<p class="nota">${aviso}</p>` : ""}</div>`;
+  if (p) $("#compartir-dato").onclick = e => {
+    const lugar = $("#tarjeta");
+    lugar.hidden = !lugar.hidden;
+    e.currentTarget.setAttribute("aria-expanded", !lugar.hidden);
+    if (!lugar.firstChild) Compartir.montar(lugar, tarjetaDe(C, l, mes));
+    if (!lugar.hidden) lugar.scrollIntoView({ block: "nearest" });
+  };
   main.querySelectorAll("[data-c]").forEach(e => e.onchange = () => {
     const k = e.dataset.c; C[k] = k === "que" || k === "orden" ? e.value : +e.value;
     if (C.desde > C.hasta) k === "desde" ? C.hasta = C.desde : C.desde = C.hasta;

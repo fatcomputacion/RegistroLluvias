@@ -1,51 +1,45 @@
-// Tarjeta para compartir el resultado del día de nacimiento.
-// Se dibuja en el navegador del visitante: la fecha no se manda a ningún lado hasta que decide compartirla.
+// Tarjeta para compartir el resultado de una consulta.
+// Se dibuja en el navegador del visitante: la fecha de nacimiento no sale de ahí hasta que decide compartirla.
 const Compartir = (() => {
   const W = 1080, H = 1350, M = 80;
-  const ENLACE = "https://fatcomputacion.com.ar/lluvias/nacimiento/";
+  const SITIO = "https://fatcomputacion.com.ar/lluvias/";
   const logo = new Image(); logo.src = "img/burro.svg?v=2";
   const letra = (px, titulo) => titulo ? `700 ${px}px "Barlow Condensed", sans-serif` : `600 ${px}px Barlow, sans-serif`;
 
-  function dibujar(lienzo, { mm, dia, lugar }) {
-    const c = lienzo.getContext("2d"), tinta = mm ? "#FFFFFF" : "#14241A";
-    c.fillStyle = mm ? "#14587D" : "#F2BE4B"; c.fillRect(0, 0, W, H);
-    if (mm) { // gotas
+  // datos: { seco, renglones: [[texto, tamaño máximo, esTitulo]], lema, frase, pagina, titulo, archivo }
+  function dibujar(lienzo, { seco, renglones, lema }) {
+    const c = lienzo.getContext("2d"), alto = H - 270;
+    c.fillStyle = seco ? "#F2BE4B" : "#14587D"; c.fillRect(0, 0, W, H);
+    if (seco) { // sol
+      c.fillStyle = "#FFD98A"; c.beginPath(); c.arc(W - 120, 150, 330, 0, 7); c.fill();
+    } else { // gotas
       c.strokeStyle = "#2A7FAE"; c.lineWidth = 9; c.lineCap = "round"; c.beginPath();
       for (let f = 0; f < 10; f++) for (let k = 0; k < 8; k++) {
         const x = k * 150 + (f % 2) * 75 + 20, y = f * 120 - 30 + (k * 37) % 50;
         c.moveTo(x, y); c.lineTo(x - 18, y + 54);
       }
       c.stroke();
-    } else { // sol
-      c.fillStyle = "#FFD98A"; c.beginPath(); c.arc(W - 120, 150, 330, 0, 7); c.fill();
     }
-    // Achica la letra hasta que el renglón entre en el ancho.
-    const renglon = (texto, y, px, titulo) => {
-      c.font = letra(px, titulo);
-      const ancho = c.measureText(texto).width;
-      if (ancho > W - 2 * M) c.font = letra(Math.floor(px * (W - 2 * M) / ancho), titulo);
-      c.fillText(texto, M, y);
-    };
-    c.fillStyle = tinta; c.textBaseline = "alphabetic";
-    renglon("El día que nací", 300, 130, true);
-    if (mm) { renglon(mm === 1 ? "llovió" : "llovieron", 440, 130, true); renglon(`${Graficos.nro(mm)} mm`, 770, 380, true); }
-    else { renglon("no llovió", 590, 270, true); }
-    renglon(dia[0].toUpperCase() + dia.slice(1), mm ? 890 : 730, 46);
-    renglon(`en ${lugar}`, mm ? 952 : 792, 46);
-    c.fillStyle = "#17301F"; c.fillRect(0, H - 270, W, 270);
+    // Cada renglón se achica hasta entrar en el ancho; después el conjunto se centra en el alto.
+    const medir = (texto, px, titulo) => { c.font = letra(px, titulo); return Math.min(px, Math.floor(px * (W - 2 * M) / c.measureText(texto).width)); };
+    const l = renglones.map(([texto, px, titulo]) => { const t = medir(texto, px, titulo); return { texto, t, titulo, paso: t * (titulo ? 1.06 : 1.4) }; });
+    let y = (alto - l.reduce((s, x) => s + x.paso, 0)) / 2;
+    c.fillStyle = seco ? "#14241A" : "#FFFFFF"; c.textBaseline = "alphabetic";
+    for (const x of l) { y += x.paso; c.font = letra(x.t, x.titulo); c.fillText(x.texto, M, y - x.t * .15); }
+    c.fillStyle = "#17301F"; c.fillRect(0, alto, W, 270);
     if (logo.naturalWidth) c.drawImage(logo, M, H - 205, 140, 140);
-    c.fillStyle = "#FFFFFF"; c.font = letra(60, true); c.fillText("¿Llovió el día que naciste?", M + 175, H - 140);
+    c.fillStyle = "#FFFFFF"; c.font = letra(60, true); c.fillText(lema, M + 175, H - 140);
     c.font = letra(34); c.fillText("fatcomputacion.com.ar/lluvias", M + 175, H - 85);
   }
 
   // Completa el lugar con la vista previa y los botones.
   async function montar(lugar, datos) {
-    const frase = `El día que nací, ${datos.dia}, ${datos.mm ? `${datos.mm === 1 ? "llovió" : "llovieron"} ${Graficos.nro(datos.mm)} mm` : "no llovió"} en ${datos.lugar}. ¿Y el día que naciste vos?`;
+    const enlace = SITIO + datos.pagina;
     lugar.innerHTML = `<canvas width="${W}" height="${H}" role="img" aria-label="Tarjeta con el resultado para compartir"></canvas>
-      <div><h2>Compartí tu resultado</h2><p class="como"></p>
+      <div><h2>${datos.titulo}</h2><p class="como"></p>
       <p class="botones"><button type="button" class="boton" data-imagen disabled>Preparando…</button>
-        <a class="boton" data-red="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ENLACE)}">Facebook</a>
-        <a class="boton" data-red="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${frase} ${ENLACE}`)}">WhatsApp</a></p>
+        <a class="boton" data-red="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(enlace)}">Facebook</a>
+        <a class="boton" data-red="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${datos.frase} ${enlace}`)}">WhatsApp</a></p>
       <p class="estado" role="status"></p></div>`;
     const lienzo = lugar.querySelector("canvas"), boton = lugar.querySelector("[data-imagen]"), estado = lugar.querySelector(".estado");
     const contar = red => window.gtag?.("event", "share", { method: red }); // solo la red, nunca la fecha
@@ -56,7 +50,7 @@ const Compartir = (() => {
     // La imagen queda lista de antemano: el celular solo deja compartir en el momento del toque.
     const blob = await new Promise(r => lienzo.toBlob(r, "image/png"));
     if (!blob || !boton.isConnected) return;
-    const archivo = new File([blob], "el-dia-que-naci.png", { type: "image/png" });
+    const archivo = new File([blob], `${datos.archivo}.png`, { type: "image/png" });
     const tactil = matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [archivo] });
     // El navegador interno de Facebook e Instagram no deja compartir ni guardar archivos.
     if (!tactil && /FBAN|FBAV|Instagram/.test(navigator.userAgent)) {
