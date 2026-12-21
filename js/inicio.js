@@ -103,9 +103,10 @@ function pintarCaida() {
   const lugar = $("#caida"), { hoy, ahora } = Datos, hora = Datos.reloj().h;
   if (!lugar) return;
   const { anotado, parcial, cerrado, mm } = lluviaDeHoy();
-  const titulo = cerrado ? "Lluvia caída hoy" : `Lluvia caída hoy hasta las ${hora}:00`;
+  // La hora es la que se anota en la planilla; si no hay, la del reloj.
+  const titulo = cerrado ? "Lluvia caída hoy" : `Lluvia caída hoy hasta las ${ahora && ahora.medida || hora + ":00"}`;
   const detalle = cerrado ? "Es el total registrado para hoy." : !ahora ? "No se pudo leer el dato en este momento. Probá de nuevo en unos minutos."
-    : !mm ? "Hoy no llovió hasta el momento." : ahora.medida ? `Última medición: ${ahora.medida}.` : "El día todavía no terminó.";
+    : !mm ? "Hoy no llovió hasta el momento." : "El día todavía no terminó.";
   const suma = cerrado ? 0 : Math.max(0, parcial - anotado), mes = Datos.mes[hoy.a][hoy.m - 1] + suma, anual = Datos.total[hoy.a] + suma;
   lugar.innerHTML = `<div class="caida">${pluviometro(mm)}
     <div><h2>${titulo}</h2><p class="milimetros${!ahora && !cerrado ? " sin" : ""}">${!ahora && !cerrado ? "Sin dato" : `${nro(mm)} <small>mm</small>`}</p><p>${detalle}</p></div>
